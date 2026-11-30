@@ -6,9 +6,10 @@
  * the files it brings in its package (assets/, made by tools/gen_assets.py).
  *
  * A tap on the badge opens the editor: a tap on a row changes that part
- * (left half back, right half forward; after the last one comes "nichts",
+ * (left half back, right half forward; after the last one comes "none",
  * no part of that kind), "NAME" asks for the name with the
- * OS keyboard, "FERTIG" shows the badge again. A long press leads back to
+ * OS keyboard, "DONE" shows the badge again. Texts are in assets/strings.txt
+ * (German and English; the bitmap fonts have the glyphs for both). A long press leads back to
  * the home screen, as on every canvas. In standby the badge stays visible.
  */
 #include "mosscode.h"
@@ -533,7 +534,13 @@ static void draw_badge(void)
 
 /* Rows from top to bottom, as the parts sit in the face. */
 static const uint8_t ROW_SLOT[SLOTS] = {S_HEAD, S_EYES, S_NOSE, S_MOUTH, S_BODY};
-static const char *const ROW_LABEL[SLOTS] = {"KOPF", "AUGEN", "NASE", "MUND", "KÖRPER"};
+static const char *const ROW_LABEL[SLOTS] = {"head", "eyes", "nose", "mouth", "body"}; /* string keys */
+
+/* Text of @p key in the active language, copied (mc_tr buffers are reused). */
+static void tr_copy(char *buf, size_t size, const char *key)
+{
+    mc_text_fmt(buf, size, mc_tr(key), "");
+}
 
 static int row_y(int r)
 {
@@ -564,20 +571,21 @@ static void draw_row(int r)
     draw_centered(F_TITLE, "<", MARGIN, ARROW_W, top, LIGHT, BLACK);
     draw_centered(F_TITLE, ">", W - MARGIN - ARROW_W, ARROW_W, top, LIGHT, BLACK);
 
-    char count[12], num[12];
+    char count[40], num[12], label[40];
     count[0] = '\0';
+    tr_copy(label, sizeof(label), ROW_LABEL[r]);
     if (s_badge.part[s] >= s_count[s]) {
-        mc_strlcat(count, "nichts", sizeof(count));
+        tr_copy(count, sizeof(count), "none");
     } else {
         mc_strlcat(count, mc_itoa(s_badge.part[s] + 1, num), sizeof(count));
         mc_strlcat(count, "/", sizeof(count));
         mc_strlcat(count, mc_itoa(s_count[s], num), sizeof(count));
     }
-    extent_t l = measure(F_LABEL, ROW_LABEL[r]), c = measure(F_LABEL, count);
+    extent_t l = measure(F_LABEL, label), c = measure(F_LABEL, count);
     int space = 18, x = (W - l.width - space - c.width) / 2;
     int line = y + (ROW_H - (measure(F_LABEL, "H").bottom - measure(F_LABEL, "H").top)) / 2 -
                measure(F_LABEL, "H").top;
-    draw_text(F_LABEL, ROW_LABEL[r], x, line, WHITE, BLACK);
+    draw_text(F_LABEL, label, x, line, WHITE, BLACK);
     draw_text(F_LABEL, count, x + l.width + space, line, LIGHT, BLACK);
 }
 
@@ -587,10 +595,13 @@ static void draw_buttons(void)
     mc_canvas_fill(0, y, W, BTN_H, BLACK);
     outline(MARGIN, y, half, BTN_H, 3, LIGHT);
     mc_canvas_fill(W - MARGIN - half, y, half, BTN_H, LIGHT);
-    extent_t e = measure(F_TITLE, "NAME");
+    char name[40], done[40];
+    tr_copy(name, sizeof(name), "name");
+    tr_copy(done, sizeof(done), "done");
+    extent_t e = measure(F_TITLE, name);
     int top = y + (BTN_H - (e.bottom - e.top)) / 2;
-    draw_centered(F_TITLE, "NAME", MARGIN, half, top, LIGHT, BLACK);
-    draw_centered(F_TITLE, "FERTIG", W - MARGIN - half, half, top, BLACK, LIGHT);
+    draw_centered(F_TITLE, name, MARGIN, half, top, LIGHT, BLACK);
+    draw_centered(F_TITLE, done, W - MARGIN - half, half, top, BLACK, LIGHT);
 }
 
 static void draw_editor(void)
@@ -641,7 +652,7 @@ static void edit_tap(int x, int y)
     }
     for (int r = 0; r < SLOTS; r++) {
         if (y >= row_y(r) - ROW_GAP / 2 && y < row_y(r) + ROW_H + ROW_GAP / 2) {
-            int s = ROW_SLOT[r], n = s_count[s] + 1; /* the parts and "nichts" */
+            int s = ROW_SLOT[r], n = s_count[s] + 1; /* the parts and "none" */
             s_badge.part[s] = (uint8_t)((s_badge.part[s] + (x < W / 2 ? n - 1 : 1)) % n);
             draw_avatar();
             draw_row(r);
@@ -677,23 +688,20 @@ static void take_name(void)
 
 static void build_name_page(void)
 {
-    mc_ui_add(MC_UI_ROOT, MC_UI_TEXT, "Er steht groß unten auf dem Namensschild.", 0);
-    mc_ui_add(MC_UI_ROOT, MC_UI_INPUT, "Vorname oder Nick", &s_input);
-    mc_ui_add(MC_UI_ROOT, MC_UI_BUTTON, "Weiter", &s_ok);
-    mc_ui_add(MC_UI_ROOT, MC_UI_TEXT,
-              "Auf dem Schild: Tippen öffnet die Bearbeitung, langes Drücken führt zum Start. "
-              "Im Ruhezustand bleibt das Schild stehen.",
-              0);
+    mc_ui_add(MC_UI_ROOT, MC_UI_TEXT, mc_tr("name.hint"), 0);
+    mc_ui_add(MC_UI_ROOT, MC_UI_INPUT, mc_tr("name.input"), &s_input);
+    mc_ui_add(MC_UI_ROOT, MC_UI_BUTTON, mc_tr("next"), &s_ok);
+    mc_ui_add(MC_UI_ROOT, MC_UI_TEXT, mc_tr("help"), 0);
 }
 
 MC_APP_MAIN
 {
     load();
-    if (mc_ui_add(MC_UI_ROOT, MC_UI_HEADING, "Dein Name", 0) == MC_ERR_NOT_SUPPORTED) {
+    if (mc_ui_add(MC_UI_ROOT, MC_UI_HEADING, mc_tr("title"), 0) == MC_ERR_NOT_SUPPORTED) {
         return MC_OK; /* no display */
     }
     if (!load_citizen() || !load_fonts()) {
-        mc_ui_add(MC_UI_ROOT, MC_UI_TEXT, "Die Dateien des Schilds fehlen im Paket.", 0);
+        mc_ui_add(MC_UI_ROOT, MC_UI_TEXT, mc_tr("missing"), 0);
         for (;;) {
             mc_ui_event_t ev;
             if (mc_ui_next_event(&ev, MC_UI_WAIT_FOREVER) != MC_OK || ev.kind == MC_UI_EV_QUIT) {

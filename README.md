@@ -8,12 +8,14 @@ Namensschild für den 40C3 „Model Citizens“: oben ein Citizen aus dem Citize
 
 Die App zeigt zwei Dinge aus Gate-ABI 0.12: ein eigenes Bild über den ganzen Bildschirm (`mc_canvas_*`, Recht `CANVAS`) und Dateien im Paket (`mc_asset_read`, ohne Recht).
 
+Sprachen: Deutsch und Englisch (Texte in `assets/strings.txt`, Name und Beschreibung in `app.json` unter `i18n`); die App folgt der Systemsprache.
+
 ## Bauen
 
 Braucht das [Mosscode-SDK](https://github.com/mosscode-os/sdk) (clang mit dem Ziel `wasm32`, `wasm-ld`) und das Werkzeug `spore` aus dem OS-Repo. Liegen `sdk/` und `mosscode/` neben diesem Repo oder eine Ebene höher (Arbeitsordner mit `apps/<app>`), genügt:
 
 ```sh
-./build.sh            # -> build/org.mosscode.namebadge-1.1.0.spore
+./build.sh            # -> build/org.mosscode.namebadge-1.2.0.spore
 ```
 
 Sonst das SDK mit `MOSSCODE_SDK=/pfad/zum/sdk` angeben. In den Store kommt die App über den Katalog [mosscode-os/spores](https://github.com/mosscode-os/spores) (`apps/org.mosscode.namebadge/spore.json`), der sie aus einem festen Commit dieses Repos baut und signiert.

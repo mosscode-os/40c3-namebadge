@@ -10,7 +10,7 @@ Die App zeigt zwei Dinge aus Gate-ABI 0.12: ein eigenes Bild über den ganzen Bi
 
 ## Bauen
 
-Braucht das [Mosscode-SDK](https://github.com/mosscode-os/sdk) (clang mit dem Ziel `wasm32`, `wasm-ld`) und das Werkzeug `spore` aus dem OS-Repo. Liegen `sdk/` und `mosscode/` neben diesem Repo, genügt:
+Braucht das [Mosscode-SDK](https://github.com/mosscode-os/sdk) (clang mit dem Ziel `wasm32`, `wasm-ld`) und das Werkzeug `spore` aus dem OS-Repo. Liegen `sdk/` und `mosscode/` neben diesem Repo oder eine Ebene höher (Arbeitsordner mit `apps/<app>`), genügt:
 
 ```sh
 ./build.sh            # -> build/org.mosscode.namebadge-1.1.0.spore

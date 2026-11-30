@@ -8,6 +8,18 @@ Namensschild für den 40C3 „Model Citizens“: oben ein Citizen aus dem Citize
 
 Die App zeigt zwei Dinge aus Gate-ABI 0.12: ein eigenes Bild über den ganzen Bildschirm (`mc_canvas_*`, Recht `CANVAS`) und Dateien im Paket (`mc_asset_read`, ohne Recht).
 
+## Bauen
+
+Braucht das [Mosscode-SDK](https://github.com/mosscode-os/sdk) (clang mit dem Ziel `wasm32`, `wasm-ld`) und das Werkzeug `spore` aus dem OS-Repo. Liegen `sdk/` und `mosscode/` neben diesem Repo, genügt:
+
+```sh
+./build.sh            # -> build/org.mosscode.namebadge-1.1.0.spore
+```
+
+Sonst das SDK mit `MOSSCODE_SDK=/pfad/zum/sdk` angeben. In den Store kommt die App über den Katalog [mosscode-os/spores](https://github.com/mosscode-os/spores) (`apps/org.mosscode.namebadge/spore.json`), der sie aus einem festen Commit dieses Repos baut und signiert.
+
+Zum Ausprobieren im Simulator: App entpackt nach `sd/apps/org.mosscode.namebadge/` legen (`app.json`, `app.wasm`, `assets/`) und in den Einstellungen den Entwicklermodus einschalten, siehe SDK-README.
+
 ## Assets
 
 `assets/` wird mit `tools/gen_assets.py` aus dem Designpaket des 40C3 erzeugt und liegt fertig im Repo. Neu erzeugen geht so (braucht Python 3 mit Pillow und `rsvg-convert`):
@@ -30,6 +42,6 @@ Die Positionen der Teile auf der 1000 × 1000-Fläche folgen dem inoffiziellen [
 
 ## Lizenzen
 
-- Code: MIT wie das SDK.
+- Code: MIT, siehe [LICENSE](LICENSE).
 - Teile und Logo: 40C3-Designteam, CC0 1.0.
 - Schriften: Jersey 10 unter der SIL Open Font License 1.1, Hack unter MIT bzw. der Bitstream Vera License. Die Lizenztexte stecken in `assets/` und damit auch im Paket.
